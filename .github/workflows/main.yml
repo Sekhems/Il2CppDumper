@@ -1,0 +1,28 @@
+name: Build Il2CppDumper for Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Install Android NDK
+        run: |
+          wget https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
+          unzip android-ndk-r25c-linux.zip
+          sudo mv android-ndk-r25c /opt/android-ndk
+      - name: Publish
+        run: |
+          cd Il2CppDumper
+          dotnet publish -r linux-bionic-arm64 -c Release -f net8.0 -p:PublishAot=true -p:EnablePreviewFeatures=true
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Il2CppDumper-android-arm64
+          path: Il2CppDumper/bin/Release/net8.0/linux-bionic-arm64/publish/Il2CppDumper
